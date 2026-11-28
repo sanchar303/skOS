@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Meet skOS — a personal Windows desktop workspace with its own virtual files, terminal, built-in apps, network tools and deep customization.">
+  <title>skOS</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d18;
+      --panel: rgba(18, 26, 43, .76);
+      --panel-strong: #111a2b;
+      --line: rgba(169, 195, 235, .13);
+      --text: #edf4ff;
+      --muted: #9aaac3;
+      --cyan: #75dcff;
+      --blue: #729aff;
+      --violet: #ad8cff;
+      --radius: 22px;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 14% 4%, rgba(66, 121, 207, .19), transparent 34rem),
+        radial-gradient(ellipse at 88% 24%, rgba(133, 83, 210, .15), transparent 34rem),
+        linear-gradient(180deg, #090d18 0%, #0b1120 52%, #080c15 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image: linear-gradient(rgba(180,205,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(180,205,255,.045) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 75%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin: 0 auto; position: relative; }
+    .nav {
+      height: 82px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-size: 1.12rem; font-weight: 800; letter-spacing: -.04em; }
+    .brand img { width: 38px; height: 38px; object-fit: contain; border-radius: 11px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: var(--muted); font-size: .9rem; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta, .button {
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      border: 1px solid rgba(117,220,255,.34); border-radius: 999px;
+      background: linear-gradient(135deg, rgba(117,220,255,.18), rgba(114,154,255,.16));
+      color: #f4fbff; font-weight: 700; padding: 11px 18px;
+      box-shadow: 0 8px 28px rgba(64,145,220,.12);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .button:hover, .nav-cta:hover { transform: translateY(-2px); border-color: rgba(117,220,255,.7); background: linear-gradient(135deg, rgba(117,220,255,.25), rgba(114,154,255,.24)); }
+    .button.primary { background: linear-gradient(110deg, #70dfff, #8ba6ff 58%, #b18cff); color: #08101d; border: 0; box-shadow: 0 14px 38px rgba(104,164,255,.25); }
+    .button.secondary { background: rgba(255,255,255,.035); border-color: var(--line); color: var(--text); box-shadow: none; }
+    .hero { padding: 104px 0 88px; text-align: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; padding: 7px 13px;
+      border: 1px solid var(--line); border-radius: 999px; color: #bdd4f5;
+      background: rgba(17,27,46,.68); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .pulse { width: 7px; height: 7px; border-radius: 50%; background: #7ce3c0; box-shadow: 0 0 13px #7ce3c0; }
+    h1 { margin: 25px 0 18px; font-size: clamp(4.3rem, 11vw, 8.5rem); line-height: .92; letter-spacing: -.095em; font-weight: 850; }
+    .gradient-text { background: linear-gradient(105deg, #f3f8ff 12%, #85e5ff 48%, #a993ff 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 690px; margin: 0 auto; color: #aebdd3; font-size: clamp(1.02rem, 2vw, 1.2rem); }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 13px; margin-top: 32px; }
+    .micro { color: #71829d; font-size: .82rem; margin-top: 17px; }
+    .visual {
+      margin: 72px auto 0; max-width: 990px; padding: 10px;
+      border: 1px solid rgba(163,194,241,.2); border-radius: 25px;
+      background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.025));
+      box-shadow: 0 35px 100px rgba(0,0,0,.42), 0 0 80px rgba(83,140,231,.1);
+      transform: perspective(1200px) rotateX(2deg);
+    }
+    .screen {
+      min-height: 390px; overflow: hidden; position: relative; border-radius: 17px;
+      background:
+        radial-gradient(circle at 75% 27%, rgba(144,116,255,.7), transparent 22%),
+        radial-gradient(circle at 28% 80%, rgba(52,179,225,.55), transparent 30%),
+        linear-gradient(135deg, #142c4c, #182344 48%, #11152d);
+      text-align: left;
+    }
+    .screen::before, .screen::after { content:""; position:absolute; border-radius:50%; filter: blur(1px); }
+    .screen::before { width: 390px; height:390px; right:8%; top:-24%; border:1px solid rgba(210,226,255,.23); box-shadow:0 0 0 34px rgba(210,226,255,.025), 0 0 0 72px rgba(210,226,255,.02); }
+    .screen::after { width: 250px; height:250px; right:18%; top:1%; background:linear-gradient(135deg,rgba(110,223,255,.22),rgba(173,140,255,.12)); filter:blur(20px); }
+    .screen-top { height: 37px; display:flex; align-items:center; gap:7px; padding:0 14px; background:rgba(5,10,22,.42); border-bottom:1px solid rgba(255,255,255,.1); position:relative; z-index:2; }
+    .dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.36); }
+    .screen-label { margin-left:8px; font-size:.68rem; color:rgba(239,246,255,.7); }
+    .desktop-icons { position:absolute; z-index:2; top:58px; left:24px; display:grid; gap:17px; }
+    .desktop-icon { width:65px; text-align:center; color:#e7f2ff; font-size:.67rem; text-shadow:0 2px 7px #07101d; }
+    .desktop-icon span { display:grid; place-items:center; margin:0 auto 5px; width:38px; height:38px; border-radius:12px; background:rgba(9,17,32,.42); border:1px solid rgba(255,255,255,.18); font-size:1.15rem; backdrop-filter:blur(12px); }
+    .window {
+      position:absolute; z-index:3; left:22%; top:18%; width:54%; min-width:270px;
+      border:1px solid rgba(255,255,255,.24); border-radius:13px; overflow:hidden;
+      background:rgba(14,22,38,.82); backdrop-filter:blur(22px);
+      box-shadow:0 22px 55px rgba(0,0,0,.35);
+    }
+    .window-head { padding:10px 13px; display:flex; justify-content:space-between; font-size:.72rem; color:#e6f1ff; border-bottom:1px solid rgba(255,255,255,.1); }
+    .window-body { padding:15px; display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .file-tile { min-height:70px; border:1px solid rgba(255,255,255,.1); border-radius:9px; background:rgba(255,255,255,.045); padding:10px; color:#cbd9ed; font-size:.65rem; }
+    .file-tile b { display:block; font-size:1.1rem; margin-bottom:4px; }
+    .taskbar { position:absolute; z-index:4; bottom:0; height:48px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:9px; background:rgba(7,12,24,.68); border-top:1px solid rgba(255,255,255,.13); backdrop-filter:blur(18px); }
+    .task { width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:rgba(255,255,255,.1); font-size:.8rem; }
+    section { padding: 78px 0; }
+    .section-head { max-width: 660px; margin-bottom: 34px; }
+    .kicker { color: var(--cyan); font-size: .76rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    h2 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.065em; line-height: 1.08; margin: 10px 0 13px; }
+    .section-head p, .muted { color: var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .card {
+      border:1px solid var(--line); border-radius:var(--radius); padding:23px;
+      background:linear-gradient(145deg, rgba(22,33,54,.8), rgba(13,20,34,.72));
+      box-shadow:0 12px 35px rgba(0,0,0,.12); transition:transform .2s ease,border-color .2s ease;
+    }
+    .card:hover { transform:translateY(-4px); border-color:rgba(117,220,255,.3); }
+    .card-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; margin-bottom:17px; font-size:1.2rem; background:linear-gradient(135deg,rgba(117,220,255,.16),rgba(173,140,255,.14)); border:1px solid rgba(160,194,255,.14); }
+    .card h3 { margin:0 0 7px; font-size:1.02rem; letter-spacing:-.02em; }
+    .card p { color:var(--muted); margin:0; font-size:.9rem; }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; }
+    .feature-panel { padding:30px; border:1px solid var(--line); border-radius:var(--radius); background:rgba(17,26,44,.7); }
+    .feature-panel h3 { margin:0 0 10px; font-size:1.3rem; }
+    .feature-panel p { color:var(--muted); margin:0; }
+    .checks { list-style:none; padding:0; margin:20px 0 0; display:grid; gap:11px; color:#c5d3e8; font-size:.92rem; }
+    .checks li::before { content:"✓"; color:#7ce3c0; margin-right:10px; font-weight:800; }
+    .terminal {
+      background:#080d16; border:1px solid rgba(117,220,255,.2); border-radius:16px; overflow:hidden;
+      box-shadow:0 22px 55px rgba(0,0,0,.22); font: .84rem/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;
+    }
+    .terminal-top { padding:12px 16px; color:#92a6c2; border-bottom:1px solid var(--line); font: .75rem system-ui; }
+    .terminal-body { padding:20px; color:#b8c8dd; }
+    .prompt { color:#75dcff; }
+    .command { color:#e8f3ff; }
+    .note { padding:16px 18px; border:1px solid rgba(255,204,120,.2); border-radius:14px; background:rgba(255,190,90,.055); color:#c9b99b; font-size:.86rem; }
+    .cta {
+      text-align:center; padding:54px 28px; border-radius:28px; border:1px solid rgba(117,220,255,.2);
+      background:radial-gradient(ellipse at 50% 0%,rgba(101,167,255,.17),transparent 65%),rgba(17,26,44,.72);
+    }
+    .cta p { max-width:600px; margin:0 auto 25px; color:var(--muted); }
+    footer { padding:30px 0 38px; border-top:1px solid var(--line); color:#7f90aa; font-size:.83rem; }
+    .footer-inner { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }
+    .footer-links { display:flex; gap:20px; }
+    .footer-links a:hover { color:var(--text); }
+    @media (max-width:850px) { .grid { grid-template-columns:repeat(2,1fr); } .nav-links { gap:16px; } }
+    @media (max-width:620px) {
+      .wrap { width:min(100% - 30px,var(--max)); }
+      .nav { height:70px; } .nav-links a:not(.nav-cta) { display:none; }
+      .hero { padding:78px 0 55px; } .visual { margin-top:48px; padding:6px; }
+      .screen { min-height:310px; } .window { left:17%; top:22%; width:70%; }
+      .desktop-icons { left:8px; top:48px; gap:11px; }
+      .desktop-icon { width:52px; font-size:.58rem; } .desktop-icon span { width:32px;height:32px; }
+      section { padding:58px 0; } .grid,.split { grid-template-columns:1fr; }
+      .card { padding:20px; } .feature-panel { padding:23px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; } }
+  </style>
+</head>
+<body>
+  <header class="wrap nav">
+    <a class="brand" href="#" aria-label="skOS home">
+      <img src="favicon.png" alt="skOS icon">
+      <span>skOS</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#workspace">Workspace</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="https://github.com/sanchar303/skOS" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="eyebrow"><span class="pulse"></span> A personal desktop workspace for Windows</div>
+      <h1><span class="gradient-text">skOS</span></h1>
+      <p class="hero-copy">A desktop environment with its own files, terminal, applications and personality. Familiar to use. Independent by design.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="https://github.com/sanchar303/skOS" target="_blank" rel="noopener noreferrer">Explore skOS on GitHub <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="#features">Discover the workspace <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="micro">Visit the GitHub repository for the actual executable, documentation, updates and project details.</p>
+
+      <div class="visual" aria-label="Illustrative preview of the skOS desktop">
+        <div class="screen">
+          <div class="screen-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="screen-label">skOS desktop</span></div>
+          <div class="desktop-icons">
+            <div class="desktop-icon"><span>📁</span>Files</div>
+            <div class="desktop-icon"><span>🌐</span>Anon</div>
+            <div class="desktop-icon"><span>⌘</span>Terminal</div>
+            <div class="desktop-icon"><span>⚙</span>Settings</div>
+          </div>
+          <div class="window">
+            <div class="window-head"><span>▦ &nbsp; Files</span><span>— &nbsp; □ &nbsp; ×</span></div>
+            <div class="window-body">
+              <div class="file-tile"><b>📁</b>Documents</div>
+              <div class="file-tile"><b>📁</b>Pictures</div>
+              <div class="file-tile"><b>📁</b>Downloads</div>
+              <div class="file-tile"><b>♫</b>Music</div>
+              <div class="file-tile"><b>▶</b>Videos</div>
+              <div class="file-tile"><b>▤</b>Projects</div>
+            </div>
+          </div>
+          <div class="taskbar"><span class="task">⊞</span><span class="task">▦</span><span class="task">🌐</span><span class="task">⌘</span><span class="task">⚙</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="wrap">
+      <div class="section-head">
+        <div class="kicker">Inside skOS</div>
+        <h2>More than a desktop skin.</h2>
+        <p>skOS brings together a dedicated workspace and useful everyday tools in one consistent interface.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="card-icon">▦</div><h3>Independent Files</h3><p>A persistent virtual filesystem for your skOS Desktop, Documents, Downloads, Pictures, Music and Videos.</p></article>
+        <article class="card"><div class="card-icon">⌘</div><h3>skOS Terminal</h3><p>A dedicated command interface for navigating and managing your virtual drive and supported workspace utilities.</p></article>
+        <article class="card"><div class="card-icon">🌐</div><h3>Anon Browser</h3><p>An integrated web view with address navigation, search, browsing controls and external-browser support.</p></article>
+        <article class="card"><div class="card-icon">⚙</div><h3>Personalized Settings</h3><p>Adjust appearance, wallpapers, accent colors, opacity, interface scale, particles, cursor style and sound.</p></article>
+        <article class="card"><div class="card-icon">◉</div><h3>Network Tools</h3><p>Access supported Wi-Fi information, saved profiles, hotspot controls, Wi-Fi QR codes and local device discovery.</p></article>
+        <article class="card"><div class="card-icon">▣</div><h3>Built-in Apps</h3><p>Work with Notepad, Camera, Photos, Music and Video tools without leaving the skOS environment.</p></article>
+      </div>
+    </section>
+
+    <section id="workspace" class="wrap">
+      <div class="section-head">
+        <div class="kicker">One environment</div>
+        <h2>Your workspace, your way.</h2>
+        <p>A familiar desktop approach with a separate application workspace and controls designed around skOS.</p>
+      </div>
+      <div class="split">
+        <div class="feature-panel">
+          <h3>A filesystem of its own</h3>
+          <p>Files created inside skOS live in its virtual storage rather than automatically appearing as a view of your Windows folders.</p>
+          <ul class="checks">
+            <li>Dedicated Desktop and home folders</li>
+            <li>File and folder management</li>
+            <li>Persistent browser-managed storage</li>
+            <li>Storage usage and quota estimates</li>
+          </ul>
+        </div>
+        <div class="feature-panel">
+          <h3>Tools that feel connected</h3>
+          <p>Open apps from the desktop, move between windows and use Settings to tune the environment.</p>
+          <ul class="checks">
+            <li>Windowed application experience</li>
+            <li>Right-click context menus</li>
+            <li>Taskbar and Start menu</li>
+            <li>Camera and media tools</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="split">
+        <div class="section-head">
+          <div class="kicker">A shell for skOS</div>
+          <h2>Commands for your own space.</h2>
+          <p>The skOS Terminal works with the virtual filesystem and its supported utilities. It is not a Windows or Linux system shell.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-top">skOS Terminal</div>
+          <div class="terminal-body">
+            <div><span class="prompt">skos@local:~$</span> <span class="command">pwd</span></div>
+            <div>/home/skos</div>
+            <br>
+            <div><span class="prompt">skos@local:~$</span> <span class="command">ls</span></div>
+            <div>Desktop&nbsp;&nbsp; Documents&nbsp;&nbsp; Downloads</div>
+            <div>Pictures&nbsp; Music&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Videos</div>
+            <br>
+            <div><span class="prompt">skos@local:~$</span> <span class="command">help</span></div>
+            <div>Files · Directories · Workspace · Network</div>
+            <div><span class="prompt">skos@local:~$</span> <span class="command">_</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="wrap">
+      <div class="note"><strong>Good to know:</strong> skOS is a Windows desktop application, not a bootable operating system. Windows still manages the hardware and system drivers. Network and hotspot capabilities depend on Windows, adapter and driver support. Anon is an embedded browser view, not a VPN or anonymity service. Virtual storage figures are browser-managed estimates, not physical disk measurements.</div>
+    </section>
+
+    <section class="wrap">
+      <div class="cta">
+        <div class="kicker">Explore the project</div>
+        <h2>Meet skOS on GitHub.</h2>
+        <p>The GitHub repository is the home of the actual application. Visit it to get <strong>skOS.exe</strong>, read the documentation, see project details and follow future updates.</p>
+        <a class="button primary" href="https://github.com/sanchar303/skOS" target="_blank" rel="noopener noreferrer">Visit github.com/sanchar303/skOS <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 skOS. Built as an independent desktop workspace.</div>
+      <div class="footer-links">
+        <a href="https://github.com/sanchar303/skOS" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
+        <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
